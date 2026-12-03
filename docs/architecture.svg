@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="704" viewBox="0 0 1200 704" role="img" aria-labelledby="title desc">
+<title id="title">Being-H0.5: multiscale arm features and independent hand control</title>
+<desc id="desc">The frozen vision-language backbone conditions the native action expert. A multiscale adapter precedes the original decoder. A separately trained hand expert uses arm and visual cross-attention with retained hand observations. Fingertip geometry supervision is training-only. Single-arm and dual-arm policies are trained separately.</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#718096"/></marker>
+<marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#5076c7"/></marker>
+<marker id="teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#248775"/></marker>
+<marker id="gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#bd8639"/></marker>
+<style>
+text{font-family:Inter,"Segoe UI",Arial,sans-serif}.title{font-size:24px;font-weight:650;fill:#172b4d}.label{font-size:18px;font-weight:600;fill:#20344e}.body{font-size:15px;fill:#596b80}.small{font-size:13px;fill:#6f7e90}.overline{font-size:13px;font-weight:650;letter-spacing:1.7px}.edge{fill:none;stroke:#718096;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;marker-end:url(#arrow)}.arm-edge{fill:none;stroke:#5076c7;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;marker-end:url(#blue)}.hand-edge{fill:none;stroke:#248775;stroke-width:2;stroke-linecap:round;marker-end:url(#teal)}.loss-edge{fill:none;stroke:#bd8639;stroke-width:2;stroke-dasharray:5 5;stroke-linecap:round;marker-end:url(#gold)}
+</style>
+</defs>
+<rect x="1" y="1" width="1198" height="702" rx="20" fill="#fff" stroke="#e1e7ef"/>
+<text class="title" x="32" y="46">Being-H0.5 · Arm–hand coordination</text>
+<text class="body" x="32" y="74">Temporal multiscale features · Independent hand control · Geometry-aware supervision</text>
+<rect x="890" y="30" width="278" height="33" rx="16.5" fill="#f1f5f9"/>
+<text class="small" x="1029" y="51" text-anchor="middle">SINGLE / DUAL · SEPARATE TRAINING</text>
+<rect x="284" y="410" width="884" height="176" rx="18" fill="#f0f8f5"/>
+<rect x="284" y="116" width="884" height="200" rx="18" fill="#f4f7fd"/>
+<text class="overline" x="306" y="148" fill="#5076c7">ARM BRANCH</text>
+<text class="small" x="1146" y="148" text-anchor="end">Original hand action inputs are zeroed</text>
+<text class="overline" x="52" y="148" fill="#718096">SHARED BACKBONE</text>
+<rect x="52" y="182" width="180" height="90" rx="12" fill="#f3f5f8" stroke="#cbd5e1"/>
+<text class="label" x="142" y="213" text-anchor="middle">Being-H0.5</text>
+<text class="body" x="142" y="237" text-anchor="middle">Vision–language</text>
+<text class="small" x="142" y="257" text-anchor="middle">Frozen</text>
+<text class="body" x="142" y="173" text-anchor="middle">Images + instruction</text>
+<path class="edge" d="M232 227H306"/>
+<rect x="306" y="182" width="180" height="90" rx="12" fill="#fff" stroke="#b9cae9"/>
+<text class="label" x="396" y="216" text-anchor="middle">Native action</text>
+<text class="label" x="396" y="240" text-anchor="middle">expert</text>
+<path class="arm-edge" d="M486 227H522"/>
+<rect x="522" y="182" width="210" height="90" rx="12" fill="#e4edff" stroke="#7d9ddc"/>
+<text class="label" x="627" y="213" text-anchor="middle">Multiscale adapter</text>
+<text class="body" x="627" y="238" text-anchor="middle">16 → 8 → 4 → 8 → 16</text>
+<text class="small" x="627" y="258" text-anchor="middle">Action U-Net-inspired</text>
+<path class="arm-edge" d="M732 227H768"/>
+<rect x="768" y="182" width="156" height="90" rx="12" fill="#fff" stroke="#b9cae9"/>
+<text class="label" x="846" y="216" text-anchor="middle">Original</text>
+<text class="label" x="846" y="240" text-anchor="middle">decoder</text>
+<path class="arm-edge" d="M924 227H960"/>
+<rect x="960" y="182" width="186" height="90" rx="12" fill="#5076c7"/>
+<text x="1053" y="220" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">Arm actions</text>
+<text x="1053" y="245" text-anchor="middle" font-size="14" fill="#e7eeff">Position + rotation</text>
+<path d="M627 272V338H826M846 272V338H826" fill="none" stroke="#5076c7" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="826" cy="338" r="4" fill="#5076c7"/>
+<path class="arm-edge" d="M826 338V392Q826 404 814 404H568Q556 404 556 416V434"/>
+<text class="body" x="849" y="366">Arm features + predicted trajectory</text>
+<path class="edge" d="M142 272V375Q142 387 154 387H418Q430 387 430 399V434"/>
+<rect x="266" y="369" width="130" height="25" rx="6" fill="#fff"/>
+<text class="body" x="331" y="386" text-anchor="middle">Visual features</text>
+<rect x="306" y="434" width="618" height="130" rx="14" fill="#fff" stroke="#89bcad" stroke-width="1.5"/>
+<text class="overline" x="328" y="461" fill="#248775">HAND ACTION EXPERT</text>
+<text class="small" x="902" y="461" text-anchor="end">4 layers · 512 hidden dimensions</text>
+<rect x="328" y="479" width="258" height="61" rx="9" fill="#e7f4ee"/>
+<text class="label" x="457" y="504" text-anchor="middle">Arm + visual</text>
+<text class="body" x="457" y="526" text-anchor="middle">cross-attention</text>
+<path class="hand-edge" d="M586 509H626"/>
+<rect x="626" y="479" width="276" height="61" rx="9" fill="#e7f4ee"/>
+<text class="label" x="764" y="505" text-anchor="middle">Hand Flow prediction</text>
+<text class="body" x="764" y="527" text-anchor="middle">Independent joint-space output</text>
+<rect x="52" y="444" width="180" height="110" rx="12" fill="#fff" stroke="#cbd5e1"/>
+<text class="label" x="142" y="473" text-anchor="middle">Hand inputs</text>
+<text class="body" x="142" y="499" text-anchor="middle">Observed hand state</text>
+<text class="body" x="142" y="521" text-anchor="middle">Noisy hand action</text>
+<text class="body" x="142" y="543" text-anchor="middle">Flow time</text>
+<path class="edge" d="M232 509H306"/>
+<path class="hand-edge" d="M924 499H960"/>
+<rect x="960" y="454" width="186" height="90" rx="12" fill="#248775"/>
+<text x="1053" y="492" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">Hand actions</text>
+<text x="1053" y="517" text-anchor="middle" font-size="14" fill="#e3f5ed">16 joints per hand</text>
+<path class="loss-edge" d="M1053 544V614"/>
+<rect x="960" y="614" width="186" height="58" rx="11" fill="#fff6e7" stroke="#dbc18d"/>
+<text x="1053" y="639" text-anchor="middle" font-size="17" font-weight="600" fill="#8b642a">Fingertip FK loss</text>
+<text x="1053" y="659" text-anchor="middle" font-size="13" fill="#9c7946">Training only</text>
+<text class="body" x="900" y="648" text-anchor="end">Demonstration targets</text>
+<path class="loss-edge" d="M914 643H960"/>
+<circle cx="60" cy="635" r="5" fill="#a7b1bf"/><text class="small" x="73" y="640">Frozen backbone</text>
+<circle cx="231" cy="635" r="5" fill="#5076c7"/><text class="small" x="244" y="640">Trainable arm branch</text>
+<circle cx="430" cy="635" r="5" fill="#248775"/><text class="small" x="443" y="640">Trainable hand expert</text>
+<text class="small" x="52" y="668">Original hand outputs are replaced; observed hand state is retained.</text>
+</svg>
