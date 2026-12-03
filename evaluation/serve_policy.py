@@ -10,6 +10,14 @@ from protocol import (EVALUATION_PROTOCOL, TASKS, read, write, sha,
                       runtime_paths, task_robot_type)
 
 
+def check_wire_dependencies():
+    # run_server imports these lazily; fail before allocating/loading model weights.
+    from openpi_client import msgpack_numpy
+    from websockets.asyncio.server import serve
+    if not callable(msgpack_numpy.Packer) or not callable(serve):
+        raise ImportError('OpenPI msgpack/WebSocket server dependencies are incomplete')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--plan', type=Path, required=True)
@@ -35,6 +43,7 @@ def main():
     if os.environ.get('BEINGH_MOT_ATTENTION') != 'flash2':
         raise ValueError('Method 2 requires the patched native FlashAttention-2 runtime')
     sys.path[:0] = [str(path) for path in runtime_paths()]
+    check_wire_dependencies()
 
     import numpy as np
     import torch

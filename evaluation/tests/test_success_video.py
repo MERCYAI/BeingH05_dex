@@ -11,7 +11,7 @@ from unittest.mock import patch
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 from protocol import EVALUATION_PROTOCOL, TASKS, validate_result, write
-from run import interpreter_path, make_plan
+from run import environments, interpreter_path, make_plan
 from success_video import SuccessVideoRecorder
 
 try:
@@ -200,6 +200,19 @@ class InterpreterPathTests(unittest.TestCase):
         with patch('run.os.path.expanduser', return_value='.venv/bin/python'), \
                 patch.object(Path, 'resolve', side_effect=AssertionError('Do not dereference Python')):
             self.assertEqual(interpreter_path('~/.venv/bin/python'), os.path.abspath('.venv/bin/python'))
+
+
+class RuntimeEnvironmentTests(unittest.TestCase):
+    def test_policy_and_simulator_both_include_openpi_wire_client(self):
+        with tempfile.TemporaryDirectory() as temporary, patch.dict(os.environ, {'PYTHONPATH': 'existing-path'}):
+            dexjoco = Path(temporary) / 'dexjoco'
+            server, simulator = environments(argparse.Namespace(dexjoco_root=dexjoco))
+            client = str(dexjoco.resolve() / 'openpi/packages/openpi-client/src')
+            for env in (server, simulator):
+                self.assertIn(client, env['PYTHONPATH'].split(os.pathsep))
+                self.assertIn('existing-path', env['PYTHONPATH'].split(os.pathsep))
+            # The policy only needs the lightweight wire client, not OpenPI training.
+            self.assertNotIn(str(dexjoco.resolve()), server['PYTHONPATH'].split(os.pathsep))
 
 
 if __name__ == '__main__':

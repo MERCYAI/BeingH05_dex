@@ -123,11 +123,12 @@ def environments(args):
                TOKENIZERS_PARALLELISM='false', MUJOCO_GL='egl', PYOPENGL_PLATFORM='egl')
     base = [str(path) for path in runtime_paths()]
     old = env.get('PYTHONPATH')
-    server = dict(env, PYTHONPATH=os.pathsep.join(base + ([old] if old else [])))
     dexjoco = args.dexjoco_root.resolve()
+    openpi_client = str(dexjoco / 'openpi/packages/openpi-client/src')
+    server = dict(env, PYTHONPATH=os.pathsep.join(base + [openpi_client] + ([old] if old else [])))
     simulator = dict(env, PYTHONPATH=os.pathsep.join([
         str(dexjoco), str(dexjoco / 'dexjoco'),
-        str(dexjoco / 'openpi/packages/openpi-client/src')] + ([old] if old else [])))
+        openpi_client] + ([old] if old else [])))
     return server, simulator
 
 
