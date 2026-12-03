@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "benchmark": "DexJoCo-original",
+  "regime": "rand_obj",
+  "evidence": {
+    "status": "user_reported_final_table",
+    "source": "Project-reported per-task results",
+    "raw_episode_records_audited_for_this_release": false,
+    "success_counts": "Derived from the reported percentages and 50 episodes per task; not independently counted from episode files"
+  },
+  "evaluation_protocol": {
+    "reported_label": "method_2",
+    "definition": "Asynchronous timestamp-aligned action chunks; original arm overlap interpolation and hand new-action weight floor 0.5",
+    "action_horizon": 16,
+    "nominal_replan_steps": 4,
+    "flow_steps": 4,
+    "arm_translation_new_weight": "(overlap_position + 1) / (overlap_length + 1)",
+    "arm_rotation_interpolation": "SO3 geodesic with the arm overlap weight",
+    "hand_new_weight": "max(0.5, (overlap_position + 1) / (overlap_length + 1))",
+    "per_run_protocol_audit": "pending",
+    "applies_to_reported_columns": ["baseline", "expert"]
+  },
+  "models": {
+    "baseline": {
+      "label": "Being-H0.5 full-slot baseline",
+      "result_checkpoint": null,
+      "result_checkpoint_lineage_status": "pending verification",
+      "selected_rerun_manifest": null
+    },
+    "expert": {
+      "label": "Being-H0.5 with an Action U-Net-style multiscale adapter and hand action expert",
+      "separate_single_and_dual_arm_results": true,
+      "result_checkpoint": null,
+      "result_checkpoint_lineage_status": "pending verification",
+      "selected_rerun_manifest": null
+    }
+  },
+  "reproducibility": {
+    "one_command_reproduction_from_published_fresh_50k_recipe_verified": false,
+    "note": "The published training recipe does not establish the provenance of these historical result checkpoints. Checkpoint identities, continuation history, and any selection among reruns must be supplied before claiming exact reproduction."
+  },
+  "episodes_per_task_per_model": 50,
+  "tasks": [
+    {"task_id": "click_mouse", "arm_type": "single_arm", "baseline_successes": 36, "baseline_percent": 72, "expert_successes": 39, "expert_percent": 78},
+    {"task_id": "fold_glasses", "arm_type": "single_arm", "baseline_successes": 33, "baseline_percent": 66, "expert_successes": 35, "expert_percent": 70},
+    {"task_id": "hammer_nail", "arm_type": "single_arm", "baseline_successes": 37, "baseline_percent": 74, "expert_successes": 39, "expert_percent": 78},
+    {"task_id": "pick_bucket", "arm_type": "single_arm", "baseline_successes": 43, "baseline_percent": 86, "expert_successes": 44, "expert_percent": 88},
+    {"task_id": "pinch_tongs", "arm_type": "single_arm", "baseline_successes": 23, "baseline_percent": 46, "expert_successes": 32, "expert_percent": 64},
+    {"task_id": "water_plant", "arm_type": "single_arm", "baseline_successes": 41, "baseline_percent": 82, "expert_successes": 44, "expert_percent": 88},
+    {"task_id": "bimanual_assembly", "arm_type": "dual_arm", "baseline_successes": 5, "baseline_percent": 10, "expert_successes": 8, "expert_percent": 16},
+    {"task_id": "bimanual_hanoi", "arm_type": "dual_arm", "baseline_successes": 18, "baseline_percent": 36, "expert_successes": 20, "expert_percent": 40},
+    {"task_id": "bimanual_microwave_cook", "arm_type": "dual_arm", "baseline_successes": 41, "baseline_percent": 82, "expert_successes": 41, "expert_percent": 82},
+    {"task_id": "bimanual_photograph", "arm_type": "dual_arm", "baseline_successes": 21, "baseline_percent": 42, "expert_successes": 26, "expert_percent": 52},
+    {"task_id": "bimanual_unlock_ipad", "arm_type": "dual_arm", "baseline_successes": 15, "baseline_percent": 30, "expert_successes": 18, "expert_percent": 36}
+  ],
+  "aggregates": {
+    "single_arm": {
+      "tasks": 6,
+      "episodes_per_model": 300,
+      "baseline_successes": 213,
+      "baseline_percent": 71.0,
+      "expert_successes": 233,
+      "expert_percent": 77.66666666666667
+    },
+    "dual_arm": {
+      "tasks": 5,
+      "episodes_per_model": 250,
+      "baseline_successes": 100,
+      "baseline_percent": 40.0,
+      "expert_successes": 113,
+      "expert_percent": 45.2
+    },
+    "overall": {
+      "tasks": 11,
+      "episodes_per_model": 550,
+      "baseline_successes": 313,
+      "baseline_percent": 56.90909090909091,
+      "expert_successes": 346,
+      "expert_percent": 62.90909090909091,
+      "expert_improvement_percentage_points": 6.0
+    }
+  },
+  "aggregation": {
+    "rule": "100 * sum(successes) / sum(episodes); do not round group means before aggregation",
+    "task_macro_equals_episode_micro": true,
+    "reason": "Every task has 50 episodes per model",
+    "expert_overall_display_percent": 62.91,
+    "rounding_note": "62.93% results from using the already rounded 77.7% single-arm mean instead of 233/300; the count-based overall rate is 62.91%"
+  }
+}

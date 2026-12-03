@@ -1,0 +1,346 @@
+{
+  "benchmark": "dexjoco",
+  "selection": {
+    "tasks": "all11",
+    "regime": "rand_obj"
+  },
+  "source_revision": "5a57c54e55dc5858dd9fb949c5f67c0c9716e6b3",
+  "snapshot_created_utc": "2026-11-16T17:10:39.968597+00:00",
+  "datasets": [
+    {
+      "format": "dexjoco_beingh_v21_shared_video_v1",
+      "complete": true,
+      "task": "bimanual_assembly",
+      "regime": "rand_obj",
+      "robot_type": "dual_arm",
+      "path": "datasets/beingh_v21/rand_obj__bimanual_assembly",
+      "source_repo": "DexJoCo/DexJoCo-Datasets-LeRobot",
+      "source_revision": "5a57c54e55dc5858dd9fb949c5f67c0c9716e6b3",
+      "source_info_sha256": "a828b3903179d65ce4d1cdffdfaf30d3b27d42e4237f44452b81eea7dfb1914f",
+      "episodes": 100,
+      "frames": 54170,
+      "fps": 30.0,
+      "data_config": "dexjoco_allegro_dual_native_v1",
+      "cameras": {
+        "base": "observation.images.ego",
+        "wrist_left": "observation.images.wrist_left",
+        "wrist_right": "observation.images.wrist_right"
+      },
+      "link_mode": "symlink",
+      "state_dim": 44,
+      "action_dim": 44,
+      "source_proprioception_dim": 46,
+      "action_representation": "absolute_xyz_rotvec_native16_hand_joints",
+      "statistics": "exact population moments/min/max and linear q01/q99 over all source training frames",
+      "reader": "dexjoco_training.dataset.DexJoCoLeRobotIterableDataset",
+      "evaluation_prompt": "Grasp the tray with the left hand and the peg with the right hand, then insert the peg into the hole.",
+      "training_prompts": [
+        "Grasp the tray with the left hand and the peg with the right hand, then insert the peg into the hole."
+      ]
+    },
+    {
+      "format": "dexjoco_beingh_v21_shared_video_v1",
+      "complete": true,
+      "task": "bimanual_hanoi",
+      "regime": "rand_obj",
+      "robot_type": "dual_arm",
+      "path": "datasets/beingh_v21/rand_obj__bimanual_hanoi",
+      "source_repo": "DexJoCo/DexJoCo-Datasets-LeRobot",
+      "source_revision": "5a57c54e55dc5858dd9fb949c5f67c0c9716e6b3",
+      "source_info_sha256": "1233c6d5ef73cc66b4444cd6f75a89903826377b81573e030ecf108bc70503b3",
+      "episodes": 100,
+      "frames": 107321,
+      "fps": 30.0,
+      "data_config": "dexjoco_allegro_dual_native_v1",
+      "cameras": {
+        "base": "observation.images.ego",
+        "wrist_left": "observation.images.wrist_left",
+        "wrist_right": "observation.images.wrist_right"
+      },
+      "link_mode": "symlink",
+      "state_dim": 44,
+      "action_dim": 44,
+      "source_proprioception_dim": 46,
+      "action_representation": "absolute_xyz_rotvec_native16_hand_joints",
+      "statistics": "exact population moments/min/max and linear q01/q99 over all source training frames",
+      "reader": "dexjoco_training.dataset.DexJoCoLeRobotIterableDataset",
+      "evaluation_prompt": "Execute the final two moves of the three-level Tower of Hanoi: move the medium disk from the middle peg to the right peg with the right hand, then move the small disk from the left peg to the right peg with the left hand.",
+      "training_prompts": [
+        "Execute the final two moves of the three-level Tower of Hanoi: move the medium disk from the middle peg to the right peg with the right hand, then move the small disk from the left peg to the right peg with the left hand."
+      ]
+    },
+    {
+      "format": "dexjoco_beingh_v21_shared_video_v1",
+      "complete": true,
+      "task": "bimanual_microwave_cook",
+      "regime": "rand_obj",
+      "robot_type": "dual_arm",
+      "path": "datasets/beingh_v21/rand_obj__bimanual_microwave_cook",
+      "source_repo": "DexJoCo/DexJoCo-Datasets-LeRobot",
+      "source_revision": "5a57c54e55dc5858dd9fb949c5f67c0c9716e6b3",
+      "source_info_sha256": "d6ea4fde46c1a4a53b4437ca2e37c44414fa0519a0687c797c3b8b7bde09e333",
+      "episodes": 100,
+      "frames": 68364,
+      "fps": 30.0,
+      "data_config": "dexjoco_allegro_dual_native_v1",
+      "cameras": {
+        "base": "observation.images.ego",
+        "wrist_left": "observation.images.wrist_left",
+        "wrist_right": "observation.images.wrist_right"
+      },
+      "link_mode": "symlink",
+      "state_dim": 44,
+      "action_dim": 44,
+      "source_proprioception_dim": 46,
+      "action_representation": "absolute_xyz_rotvec_native16_hand_joints",
+      "statistics": "exact population moments/min/max and linear q01/q99 over all source training frames",
+      "reader": "dexjoco_training.dataset.DexJoCoLeRobotIterableDataset",
+      "evaluation_prompt": "Open the microwave door, place the food inside the microwave, close the door, and press the start button.",
+      "training_prompts": [
+        "Open the microwave door, place the food inside the microwave, close the door, and press the start button."
+      ]
+    },
+    {
+      "format": "dexjoco_beingh_v21_shared_video_v1",
+      "complete": true,
+      "task": "bimanual_photograph",
+      "regime": "rand_obj",
+      "robot_type": "dual_arm",
+      "path": "datasets/beingh_v21/rand_obj__bimanual_photograph",
+      "source_repo": "DexJoCo/DexJoCo-Datasets-LeRobot",
+      "source_revision": "5a57c54e55dc5858dd9fb949c5f67c0c9716e6b3",
+      "source_info_sha256": "4d924b53d745b7672d3debe0ec2a91b82d671ca5e6a16114f79ea74eea8e5d77",
+      "episodes": 100,
+      "frames": 34278,
+      "fps": 30.0,
+      "data_config": "dexjoco_allegro_dual_native_v1",
+      "cameras": {
+        "base": "observation.images.ego",
+        "wrist_left": "observation.images.wrist_left",
+        "wrist_right": "observation.images.wrist_right"
+      },
+      "link_mode": "symlink",
+      "state_dim": 44,
+      "action_dim": 44,
+      "source_proprioception_dim": 46,
+      "action_representation": "absolute_xyz_rotvec_native16_hand_joints",
+      "statistics": "exact population moments/min/max and linear q01/q99 over all source training frames",
+      "reader": "dexjoco_training.dataset.DexJoCoLeRobotIterableDataset",
+      "evaluation_prompt": "Grasp the camera with the left hand, align it with the logo, and press the shutter button with the right hand.",
+      "training_prompts": [
+        "Grasp the camera with the left hand, align it with the logo, and press the shutter button with the right hand."
+      ]
+    },
+    {
+      "format": "dexjoco_beingh_v21_shared_video_v1",
+      "complete": true,
+      "task": "bimanual_unlock_ipad",
+      "regime": "rand_obj",
+      "robot_type": "dual_arm",
+      "path": "datasets/beingh_v21/rand_obj__bimanual_unlock_ipad",
+      "source_repo": "DexJoCo/DexJoCo-Datasets-LeRobot",
+      "source_revision": "5a57c54e55dc5858dd9fb949c5f67c0c9716e6b3",
+      "source_info_sha256": "db5f8c4a19851701b6f935e3cf8701349fb42a252be36f41333532ccf2b9bf3b",
+      "episodes": 100,
+      "frames": 40637,
+      "fps": 30.0,
+      "data_config": "dexjoco_allegro_dual_native_v1",
+      "cameras": {
+        "base": "observation.images.ego",
+        "wrist_left": "observation.images.wrist_left",
+        "wrist_right": "observation.images.wrist_right"
+      },
+      "link_mode": "symlink",
+      "state_dim": 44,
+      "action_dim": 44,
+      "source_proprioception_dim": 46,
+      "action_representation": "absolute_xyz_rotvec_native16_hand_joints",
+      "statistics": "exact population moments/min/max and linear q01/q99 over all source training frames",
+      "reader": "dexjoco_training.dataset.DexJoCoLeRobotIterableDataset",
+      "evaluation_prompt": "Grasp the iPad and enter the password 123 to unlock the device.",
+      "training_prompts": [
+        "Grasp the iPad and enter the password 123 to unlock the device."
+      ]
+    },
+    {
+      "format": "dexjoco_beingh_v21_shared_video_v1",
+      "complete": true,
+      "task": "click_mouse",
+      "regime": "rand_obj",
+      "robot_type": "single_arm",
+      "path": "datasets/beingh_v21/rand_obj__click_mouse",
+      "source_repo": "DexJoCo/DexJoCo-Datasets-LeRobot",
+      "source_revision": "5a57c54e55dc5858dd9fb949c5f67c0c9716e6b3",
+      "source_info_sha256": "b1e4a4cf1f2fbe6bd72957200ddec8781526a0d4965884f8c16f0a3a6f047846",
+      "episodes": 100,
+      "frames": 32680,
+      "fps": 30.0,
+      "data_config": "dexjoco_allegro_single_native_v1",
+      "cameras": {
+        "base": "observation.images.ego_right",
+        "wrist": "observation.images.wrist"
+      },
+      "link_mode": "symlink",
+      "state_dim": 22,
+      "action_dim": 22,
+      "source_proprioception_dim": 23,
+      "action_representation": "absolute_xyz_rotvec_native16_hand_joints",
+      "statistics": "exact population moments/min/max and linear q01/q99 over all source training frames",
+      "reader": "dexjoco_training.dataset.DexJoCoLeRobotIterableDataset",
+      "evaluation_prompt": "Move the mouse to the purple mouse pad and click the left mouse button.",
+      "training_prompts": [
+        "Move the mouse to the purple mouse pad and click the left mouse button."
+      ]
+    },
+    {
+      "format": "dexjoco_beingh_v21_shared_video_v1",
+      "complete": true,
+      "task": "fold_glasses",
+      "regime": "rand_obj",
+      "robot_type": "single_arm",
+      "path": "datasets/beingh_v21/rand_obj__fold_glasses",
+      "source_repo": "DexJoCo/DexJoCo-Datasets-LeRobot",
+      "source_revision": "5a57c54e55dc5858dd9fb949c5f67c0c9716e6b3",
+      "source_info_sha256": "3933f6874e5d8d853daa11977e6bdc49de3c80a1fd92fecd1010ebead1e0a8da",
+      "episodes": 100,
+      "frames": 53632,
+      "fps": 30.0,
+      "data_config": "dexjoco_allegro_single_native_v1",
+      "cameras": {
+        "base": "observation.images.front",
+        "wrist": "observation.images.wrist"
+      },
+      "link_mode": "symlink",
+      "state_dim": 22,
+      "action_dim": 22,
+      "source_proprioception_dim": 23,
+      "action_representation": "absolute_xyz_rotvec_native16_hand_joints",
+      "statistics": "exact population moments/min/max and linear q01/q99 over all source training frames",
+      "reader": "dexjoco_training.dataset.DexJoCoLeRobotIterableDataset",
+      "evaluation_prompt": "Fold the glasses and place them into the case.",
+      "training_prompts": [
+        "Fold the glasses and place them into the case."
+      ]
+    },
+    {
+      "format": "dexjoco_beingh_v21_shared_video_v1",
+      "complete": true,
+      "task": "hammer_nail",
+      "regime": "rand_obj",
+      "robot_type": "single_arm",
+      "path": "datasets/beingh_v21/rand_obj__hammer_nail",
+      "source_repo": "DexJoCo/DexJoCo-Datasets-LeRobot",
+      "source_revision": "5a57c54e55dc5858dd9fb949c5f67c0c9716e6b3",
+      "source_info_sha256": "dae1e12f866625001da49c037f039d5f9117623f4d6844e10b4ce4407f7d7963",
+      "episodes": 100,
+      "frames": 21571,
+      "fps": 30.0,
+      "data_config": "dexjoco_allegro_single_native_v1",
+      "cameras": {
+        "base": "observation.images.front",
+        "wrist": "observation.images.wrist"
+      },
+      "link_mode": "symlink",
+      "state_dim": 22,
+      "action_dim": 22,
+      "source_proprioception_dim": 23,
+      "action_representation": "absolute_xyz_rotvec_native16_hand_joints",
+      "statistics": "exact population moments/min/max and linear q01/q99 over all source training frames",
+      "reader": "dexjoco_training.dataset.DexJoCoLeRobotIterableDataset",
+      "evaluation_prompt": "Use the hammer to drive the nail into the wooden board.",
+      "training_prompts": [
+        "Use the hammer to drive the nail into the wooden board."
+      ]
+    },
+    {
+      "format": "dexjoco_beingh_v21_shared_video_v1",
+      "complete": true,
+      "task": "pick_bucket",
+      "regime": "rand_obj",
+      "robot_type": "single_arm",
+      "path": "datasets/beingh_v21/rand_obj__pick_bucket",
+      "source_repo": "DexJoCo/DexJoCo-Datasets-LeRobot",
+      "source_revision": "5a57c54e55dc5858dd9fb949c5f67c0c9716e6b3",
+      "source_info_sha256": "3b1e37ee4dd4caebede8796c9a1dfa79a45be75287be1749b7671dfe6fc3d932",
+      "episodes": 100,
+      "frames": 43300,
+      "fps": 30.0,
+      "data_config": "dexjoco_allegro_single_native_v1",
+      "cameras": {
+        "base": "observation.images.front",
+        "wrist": "observation.images.wrist"
+      },
+      "link_mode": "symlink",
+      "state_dim": 22,
+      "action_dim": 22,
+      "source_proprioception_dim": 23,
+      "action_representation": "absolute_xyz_rotvec_native16_hand_joints",
+      "statistics": "exact population moments/min/max and linear q01/q99 over all source training frames",
+      "reader": "dexjoco_training.dataset.DexJoCoLeRobotIterableDataset",
+      "evaluation_prompt": "Place the boxed food into the bucket and then lift the bucket.",
+      "training_prompts": [
+        "Place the boxed food into the bucket and then lift the bucket."
+      ]
+    },
+    {
+      "format": "dexjoco_beingh_v21_shared_video_v1",
+      "complete": true,
+      "task": "pinch_tongs",
+      "regime": "rand_obj",
+      "robot_type": "single_arm",
+      "path": "datasets/beingh_v21/rand_obj__pinch_tongs",
+      "source_repo": "DexJoCo/DexJoCo-Datasets-LeRobot",
+      "source_revision": "5a57c54e55dc5858dd9fb949c5f67c0c9716e6b3",
+      "source_info_sha256": "b90b9a1bb0f0af4b77270e2abb8c0f0a37153f6e1cc0af00f042523345a4f866",
+      "episodes": 100,
+      "frames": 40065,
+      "fps": 30.0,
+      "data_config": "dexjoco_allegro_single_native_v1",
+      "cameras": {
+        "base": "observation.images.front",
+        "wrist": "observation.images.wrist"
+      },
+      "link_mode": "symlink",
+      "state_dim": 22,
+      "action_dim": 22,
+      "source_proprioception_dim": 23,
+      "action_representation": "absolute_xyz_rotvec_native16_hand_joints",
+      "statistics": "exact population moments/min/max and linear q01/q99 over all source training frames",
+      "reader": "dexjoco_training.dataset.DexJoCoLeRobotIterableDataset",
+      "evaluation_prompt": "Grasp the tongs and perform three consecutive open-close motions.",
+      "training_prompts": [
+        "Grasp the tongs and perform three consecutive open-close motions."
+      ]
+    },
+    {
+      "format": "dexjoco_beingh_v21_shared_video_v1",
+      "complete": true,
+      "task": "water_plant",
+      "regime": "rand_obj",
+      "robot_type": "single_arm",
+      "path": "datasets/beingh_v21/rand_obj__water_plant",
+      "source_repo": "DexJoCo/DexJoCo-Datasets-LeRobot",
+      "source_revision": "5a57c54e55dc5858dd9fb949c5f67c0c9716e6b3",
+      "source_info_sha256": "c30efbb0bf140cce007bf9e08494ce7ef630da0e24f9ef4d48671388fcfb954e",
+      "episodes": 100,
+      "frames": 27745,
+      "fps": 30.0,
+      "data_config": "dexjoco_allegro_single_native_v1",
+      "cameras": {
+        "base": "observation.images.front",
+        "wrist": "observation.images.wrist"
+      },
+      "link_mode": "symlink",
+      "state_dim": 22,
+      "action_dim": 22,
+      "source_proprioception_dim": 23,
+      "action_representation": "absolute_xyz_rotvec_native16_hand_joints",
+      "statistics": "exact population moments/min/max and linear q01/q99 over all source training frames",
+      "reader": "dexjoco_training.dataset.DexJoCoLeRobotIterableDataset",
+      "evaluation_prompt": "Grasp the watering can and apply water to the plant.",
+      "training_prompts": [
+        "Grasp the watering can and apply water to the plant."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "repo_id": "BeingBeyond/Being-H05-2B",
+  "revision": "bb31ffcf7d67a8d5ec82d715d5e1678581ef6374",
+  "role": "base_pretrained_not_dexjoco_finetuned",
+  "files": [
+    {
+      "file": ".gitattributes",
+      "bytes": 1570,
+      "sha256": "34448b82c17d60fec9b65b1f093c115ddbaadc04beb1b0140b6bfed2e012a930"
+    },
+    {
+      "file": "README.md",
+      "bytes": 6970,
+      "sha256": "0fec1216343aedea9f9c8e68cbe13ea69fbe7881a3bee12edc7e5f4302f5ef97"
+    },
+    {
+      "file": "added_tokens.json",
+      "bytes": 1574,
+      "sha256": "9860d9255f3f8abe6eac8c3b293dff820839101664d686b4fa3b71538c5bf8d4"
+    },
+    {
+      "file": "chat_template.jinja",
+      "bytes": 475,
+      "sha256": "cabb34545cf3d04f4d256439f6b8e9f6fcf61edaaee3b8cb5c0937a7ea6206d7"
+    },
+    {
+      "file": "config.json",
+      "bytes": 10748,
+      "sha256": "df08ced0227df52965c66aa97c53c32dd639895103e0c58689c85f60566155c9"
+    },
+    {
+      "file": "merges.txt",
+      "bytes": 1671853,
+      "sha256": "8831e4f1a044471340f7c0a83d7bd71306a5b867e95fd870f74d0c5308a904d5"
+    },
+    {
+      "file": "model.safetensors",
+      "bytes": 11230599776,
+      "sha256": "c834372b260621e6c6f269b2bab19b8f0ecf61c90259b4ff753d32d9d94fc987"
+    },
+    {
+      "file": "special_tokens_map.json",
+      "bytes": 744,
+      "sha256": "13a6dea522a937ef05172912c66214162c75165e723a3d6cf4ae2d09752013bf"
+    },
+    {
+      "file": "tokenizer.json",
+      "bytes": 11426624,
+      "sha256": "00280549802500b34bbe10369509d66a6c188defbe51b2371852ce18c52879f7"
+    },
+    {
+      "file": "tokenizer_config.json",
+      "bytes": 11365,
+      "sha256": "04196bf26a6b1d13809223deb50a893a668f97f07618880947a9e0d8c5b02b9f"
+    },
+    {
+      "file": "vocab.json",
+      "bytes": 3383407,
+      "sha256": "87a257b04b17642a0688c98cd1df89c398bda4fee532d6f88b38a659ecb4ac8d"
+    }
+  ]
+}

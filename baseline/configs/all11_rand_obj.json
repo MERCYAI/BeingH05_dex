@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "experiment": "beingh05_slot_baseline",
+  "regime": "rand_obj",
+  "tasks": [
+    "bimanual_assembly", "bimanual_hanoi", "bimanual_microwave_cook",
+    "bimanual_photograph", "bimanual_unlock_ipad", "click_mouse", "fold_glasses",
+    "hammer_nail", "pick_bucket", "pinch_tongs", "water_plant"
+  ],
+  "dataset_root": "datasets/beingh_v21",
+  "source_model": {
+    "repository": "https://github.com/BeingBeyond/Being-H",
+    "code_commit": "27ec67b84ac6c8e55f95408205e1ad7ba8bec253",
+    "hf_repo_id": "BeingBeyond/Being-H05-2B",
+    "hf_revision": "bb31ffcf7d67a8d5ec82d715d5e1678581ef6374",
+    "base_checkpoint": "checkpoints/Being-H05-2B"
+  },
+  "training": {
+    "max_steps": 50000,
+    "save_steps": 5000,
+    "learning_rate": 0.0001,
+    "tokens_per_batch": 10240,
+    "num_workers": 8,
+    "gradient_accumulation": 1,
+    "gradient_checkpointing": false,
+    "freeze_vit": false,
+    "save_model_only": false,
+    "color_jitter": true,
+    "seed": 42
+  }
+}

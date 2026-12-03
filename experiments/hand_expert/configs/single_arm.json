@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "experiment": "beingh_hand_expert_20261126",
+  "robot_type": "single_arm",
+  "tasks": [
+    "click_mouse",
+    "fold_glasses",
+    "hammer_nail",
+    "pick_bucket",
+    "pinch_tongs",
+    "water_plant"
+  ],
+  "regime": "rand_obj",
+  "source_dataset_manifest": "configs/source_data_manifest.json",
+  "source_model": {
+    "repository": "https://github.com/BeingBeyond/Being-H",
+    "code_commit": "27ec67b84ac6c8e55f95408205e1ad7ba8bec253",
+    "hf_repo_id": "BeingBeyond/Being-H05-2B",
+    "hf_revision": "bb31ffcf7d67a8d5ec82d715d5e1678581ef6374",
+    "base_checkpoint": "checkpoints/Being-H05-2B"
+  },
+  "adapter": {
+    "hidden_dim": 1024,
+    "bottleneck_dim": 256,
+    "action_horizon": 16,
+    "action_dim": 200,
+    "norm_eps": 1e-05
+  },
+  "training": {
+    "max_steps": 50000,
+    "save_steps": 5000,
+    "learning_rate": 1e-05,
+    "tokens_per_batch": 4096,
+    "num_workers": 4,
+    "gradient_accumulation": 1,
+    "gradient_checkpointing": false,
+    "freeze_vit": true,
+    "save_model_only": true,
+    "color_jitter": false,
+    "seed": 42,
+    "bf16": true,
+    "attention_implementation": "flash_attention_2",
+    "freeze_vlm": true,
+    "train_native_action_branch": true,
+    "new_module_learning_rate": 0.0001
+  },
+  "runtime": {
+    "output_subdir": "runs/single_arm",
+    "gpu_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "num_processes": 4,
+    "optimizer_resume_supported": false
+  },
+  "hand_expert": {
+    "robot_type": "single_arm",
+    "width": 512,
+    "layers": 4,
+    "heads": 8,
+    "horizon": 16,
+    "arm_context_dim": 1024,
+    "visual_dim": 2048,
+    "arm_gradient_scale": 0.1,
+    "geometry_weight": 0.01
+  },
+  "geometry": {
+    "asset": "assets/allegro_kinematics.json",
+    "length_scale_m": 0.1,
+    "sha256": "824d16c93a4706dacd406955c06a507004c9d20911d0d5fc7f2116fff212dff9"
+  },
+  "dataset_root": "datasets/beingh_v21"
+}

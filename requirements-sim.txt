@@ -1,0 +1,23 @@
+# Python 3.11; keep separate from the NumPy 2 policy environment.
+numpy==1.26.4
+mujoco==3.4.0
+gymnasium==1.0.0
+zarr==2.18.7
+av==18.1.0
+glfw==2.11.0
+numcodecs==0.15.2
+scipy==1.17.1
+imageio==2.38.2
+imageio-ffmpeg==0.8.1
+PyYAML==6.0.3
+# OpenCV 4.12+ requires NumPy 2 on Python 3.11; use the recorded NumPy-1 build.
+opencv-python==4.11.0.86
+dm-robotics-transformations==0.9.0
+dm-tree==0.1.10
+msgpack==1.2.4
+websockets==17.4
+tyro==1.0.17
+# dm-robotics uses JAX for geometry; these are the original sim environment pins.
+jax==0.7.1
+jaxlib==0.7.1
+pytest

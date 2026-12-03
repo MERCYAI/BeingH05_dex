@@ -1,0 +1,12 @@
+task_id,task_name,arm_type,episodes_per_model,baseline_successes,baseline_success_rate_percent,expert_successes,expert_success_rate_percent,evaluation_method,evidence_status
+click_mouse,Click mouse,single_arm,50,36,72,39,78,method_2,user_reported
+fold_glasses,Fold glasses,single_arm,50,33,66,35,70,method_2,user_reported
+hammer_nail,Hammer nail,single_arm,50,37,74,39,78,method_2,user_reported
+pick_bucket,Pick bucket,single_arm,50,43,86,44,88,method_2,user_reported
+pinch_tongs,Pinch tongs,single_arm,50,23,46,32,64,method_2,user_reported
+water_plant,Water plant,single_arm,50,41,82,44,88,method_2,user_reported
+bimanual_assembly,Bimanual assembly,dual_arm,50,5,10,8,16,method_2,user_reported
+bimanual_hanoi,Bimanual Hanoi,dual_arm,50,18,36,20,40,method_2,user_reported
+bimanual_microwave_cook,Bimanual microwave cooking,dual_arm,50,41,82,41,82,method_2,user_reported
+bimanual_photograph,Bimanual photograph,dual_arm,50,21,42,26,52,method_2,user_reported
+bimanual_unlock_ipad,Bimanual unlock iPad,dual_arm,50,15,30,18,36,method_2,user_reported
