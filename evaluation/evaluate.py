@@ -316,6 +316,8 @@ def main(
     record_video: bool = True,
     success_video: bool = False,
     stop_after_first_success: bool = False,
+    success_video_count: int = 1,
+    stop_after_video_quota: bool = False,
     video_buffer_mib: int = 512,
 ):
     if render_mode == "rgb_array":
@@ -330,6 +332,14 @@ def main(
         raise ValueError("episodes and inference_timeout must be positive")
     if stop_after_first_success and not success_video:
         raise ValueError("--stop-after-first-success requires --success-video")
+    if success_video_count < 1:
+        raise ValueError("success_video_count must be positive")
+    if stop_after_video_quota and not success_video:
+        raise ValueError("--stop-after-video-quota requires --success-video")
+    if success_video_count != 1 and not success_video:
+        raise ValueError("--success-video-count requires --success-video")
+    if stop_after_first_success and (stop_after_video_quota or success_video_count != 1):
+        raise ValueError("--stop-after-first-success requires a single video and no quota-stop flag")
     if video_buffer_mib < 1:
         raise ValueError("video_buffer_mib must be positive")
     if success_video:
@@ -369,6 +379,17 @@ def main(
     output_dir.mkdir(parents=True, exist_ok=True)
     if (output_dir / "run_metadata.json").exists():
         raise FileExistsError(f"Refusing to mix evaluations in existing output: {output_dir}")
+    collection_mode = stop_after_first_success or stop_after_video_quota
+    evaluation_scope = ("success_video_collection" if stop_after_video_quota else
+                        "first_success_collection" if stop_after_first_success else
+                        "fixed_episode_evaluation")
+    collector = None
+    if success_video:
+        from success_video import SuccessVideoRecorder
+        collector = SuccessVideoRecorder(output_dir, camera_mapping.values(),
+                                         video_buffer_mib * 1024**2,
+                                         max_videos=success_video_count)
+    imported_success_videos = collector.count if collector is not None else 0
     run_metadata = {
         "benchmark": "DexJoCo-original", "upstream_commit": UPSTREAM_COMMIT,
         "config": str(config.resolve()), "config_sha256": hashlib.sha256(config.read_bytes()).hexdigest(),
@@ -378,6 +399,10 @@ def main(
         "record_video": record_video or success_video,
         "success_video_only": success_video,
         "stop_after_first_success": stop_after_first_success,
+        "success_video_count": success_video_count,
+        "stop_after_video_quota": stop_after_video_quota,
+        "imported_success_videos": imported_success_videos,
+        "evaluation_scope": evaluation_scope,
         "video_capture_timing_equivalent_to_no_video": not (record_video or success_video),
         "episodes_requested": episodes, "action_horizon": action_horizon,
         "replan_steps_nominal": replan_steps,
@@ -389,10 +414,6 @@ def main(
         "server_metadata": server_metadata,
     }
     (output_dir / "run_metadata.json").write_text(json.dumps(run_metadata, indent=2) + "\n")
-    collector = None
-    if success_video:
-        from success_video import SuccessVideoRecorder
-        collector = SuccessVideoRecorder(output_dir, camera_mapping.values(), video_buffer_mib * 1024**2)
 
     # Create the DexJoCo environment wrapper used by the OpenPI policy.
     env = DexJoCoOpenPIEnv(
@@ -422,12 +443,15 @@ def main(
     )
     video_writers = None
     episode_results = []
+    (output_dir / "episodes.json").write_text("[]\n")
 
     try:
         inference_proc.start()
         num_success = 0
 
         for ep in range(episodes):
+            if collection_mode and collector is not None and collector.quota_reached:
+                break
             print(f"Episode {ep + 1}/{episodes}")
             if collector is not None:
                 collector.begin_episode(ep)
@@ -579,25 +603,32 @@ def main(
                 if saved is not None:
                     episode_results[-1]['success_video'] = saved['path']
                     (output_dir / "episodes.json").write_text(json.dumps(episode_results, indent=2) + "\n")
-                    if stop_after_first_success:
-                        break
+                if collection_mode and collector.quota_reached:
+                    break
 
         evaluated = len(episode_results)
         if collector is not None:
             collector.finish_task()
         print(
-            f"\n{'Collected successes' if stop_after_first_success else 'Success rate'}: "
+            f"\n{'Successful collection attempts' if collection_mode else 'Success rate'}: "
             f"{num_success}/{evaluated}"
         )
-        if not stop_after_first_success:
+        if not collection_mode:
             (output_dir / f"success_rate_{num_success}_{evaluated}.txt").touch()
         (output_dir / "summary.json").write_text(json.dumps({
-            "complete": True, "successful_episodes": num_success,
+            "complete": not stop_after_video_quota or collector.quota_reached,
+            "attempt_budget_exhausted": bool(stop_after_video_quota and not collector.quota_reached),
+            "successful_episodes": num_success,
             "evaluated_episodes": evaluated,
-            "success_rate": None if stop_after_first_success else num_success / evaluated,
-            "evaluation_scope": "first_success_collection" if stop_after_first_success else "fixed_episode_evaluation",
+            "success_rate": None if collection_mode else num_success / evaluated,
+            "evaluation_scope": evaluation_scope,
             "episodes_limit": episodes,
             "stop_after_first_success": stop_after_first_success,
+            "stop_after_video_quota": stop_after_video_quota,
+            "success_videos_collected": collector.count if collector is not None else 0,
+            "success_video_quota": success_video_count if success_video else 0,
+            "video_quota_reached": collector.quota_reached if collector is not None else False,
+            "imported_success_videos": imported_success_videos,
             "stopped_early": evaluated < episodes,
             "seed": seed, "regime": run_metadata["regime"], "task": env_name,
         }, indent=2) + "\n")
@@ -637,7 +668,11 @@ if __name__ == "__main__":
     parser.add_argument("--no-video", dest="record_video", action="store_false",
                         help="Skip video encoding and files; keep observations and episode results")
     parser.add_argument("--success-video", action="store_true",
-                        help="Capture cached frames; encode only the first successful episode after it ends")
+                        help="Capture cached frames; encode successful episodes only after they finish")
+    parser.add_argument("--success-video-count", type=int, default=1,
+                        help="Number of successful videos to keep per task, including imported videos")
+    parser.add_argument("--stop-after-video-quota", action="store_true",
+                        help="Stop once the requested video count is saved; this is not a fixed-trial score")
     parser.add_argument("--stop-after-first-success", action="store_true",
                         help="Collect a success demonstration within the episode limit, not a fixed-trial score")
     parser.add_argument("--video-buffer-mib", type=int, default=512,

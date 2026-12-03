@@ -34,6 +34,10 @@ def interpreter_path(value):
 
 
 def make_plan(args):
+    # Keep callers that construct older argparse namespaces compatible.
+    args.success_video_count = getattr(args, 'success_video_count', 1)
+    args.stop_after_video_quota = getattr(args, 'stop_after_video_quota', False)
+    args.import_success_videos = getattr(args, 'import_success_videos', None)
     if args.episodes < 1 or args.seed < 0 or len(set(args.gpus)) != len(args.gpus) or not args.gpus:
         raise ValueError('Require positive episode count, nonnegative seed, and unique GPU IDs')
     if min(args.gpus) < 0 or not 1024 <= args.port_base <= 65535 - len(args.gpus) + 1:
@@ -42,6 +46,14 @@ def make_plan(args):
         raise ValueError('Single/dual-arm expert checkpoints are separate; select one robot type')
     if args.stop_after_first_success and not args.success_video:
         raise ValueError('--stop-after-first-success requires --success-video')
+    if args.success_video_count < 1:
+        raise ValueError('--success-video-count must be positive')
+    if (args.stop_after_video_quota or args.success_video_count != 1) and not args.success_video:
+        raise ValueError('Video collection options require --success-video')
+    if args.stop_after_first_success and (args.stop_after_video_quota or args.success_video_count != 1):
+        raise ValueError('Choose first-success collection or video-quota collection')
+    if args.import_success_videos and not args.stop_after_video_quota:
+        raise ValueError('--import-success-videos requires --stop-after-video-quota')
     if args.video_buffer_mib < 1:
         raise ValueError('--video-buffer-mib must be positive')
     allowed = sum(TASKS.values(), []) if args.robot_type == 'all' else TASKS[args.robot_type]
@@ -90,7 +102,7 @@ def make_plan(args):
     configs = {task: dexjoco / 'configs/rand_obj' / (task + '.yaml') for task in tasks}
     if not all(path.is_file() for path in configs.values()):
         raise ValueError('DexJoCo rand_obj configs are missing; run scripts/setup_sources.py first')
-    return {
+    plan = {
         'run_id': uuid.uuid4().hex, 'policy': args.policy, 'robot_type': args.robot_type,
         'checkpoint': str(checkpoint), 'checkpoint_step': step, 'checkpoint_stage_step': stage_step,
         'checkpoint_identity': {name: sha(checkpoint / name) for name in required},
@@ -100,8 +112,11 @@ def make_plan(args):
         'seed': args.seed, 'regime': 'rand_obj', 'record_video': args.success_video,
         'success_video_only': args.success_video,
         'stop_after_first_success': args.stop_after_first_success,
+        'success_video_count': args.success_video_count,
+        'stop_after_video_quota': args.stop_after_video_quota,
         'video_buffer_mib': args.video_buffer_mib,
-        'evaluation_scope': 'first_success_collection' if args.stop_after_first_success else 'fixed_episode_evaluation',
+        'evaluation_scope': ('success_video_collection' if args.stop_after_video_quota else
+                             'first_success_collection' if args.stop_after_first_success else 'fixed_episode_evaluation'),
         'video_capture_timing_equivalent_to_no_video': not args.success_video,
         'render_environment': {
             **{name: os.environ.get(name) for name in
@@ -114,6 +129,64 @@ def make_plan(args):
                      'tasks': tasks[index::len(args.gpus)]} for index, gpu in enumerate(args.gpus)],
         'automatic_retry': False, 'reused_results': [],
     }
+    plan['imported_success_videos'] = plan_video_imports(args, plan)
+    return plan
+
+
+def plan_video_imports(args, plan):
+    """Reuse verified success clips without treating their episodes as new scores."""
+    if not args.import_success_videos:
+        return {}
+    source = args.import_success_videos.expanduser().resolve()
+    previous = read(source / 'plan.json')
+    if (previous.get('checkpoint_identity') != plan['checkpoint_identity']
+            or previous.get('evaluation_protocol') != plan['evaluation_protocol']):
+        raise ValueError('Imported videos must use the same checkpoint and control protocol')
+    imports = {}
+    for task in plan['tasks']:
+        directory = source / task
+        manifest_path = directory / 'success_video.json'
+        if not manifest_path.exists():
+            continue
+        manifest = read(manifest_path)
+        videos = manifest.get('videos', [manifest] if manifest.get('recorded') else [])
+        rows = read(directory / 'episodes.json')
+        selected = []
+        for video in videos[:args.success_video_count]:
+            name = video.get('path', '')
+            path = directory / name
+            if (not name or Path(name).name != name or path.is_symlink()
+                    or not path.is_file() or path.stat().st_size == 0
+                    or video.get('recorded') is not True):
+                raise ValueError('Invalid source success video: ' + str(path))
+            if not video.get('imported'):
+                matches = [row for row in rows if row.get('episode') == video.get('episode')]
+                if (len(matches) != 1 or matches[0].get('success') is not True
+                        or matches[0].get('success_video') != name):
+                    raise ValueError('Source clip does not match a successful episode: ' + task)
+            selected.append({**video, 'imported': True, 'source_run': str(source),
+                             'source_task': task, 'source_episode': video.get('episode'),
+                             'source_seed': previous['seed'], 'source_video_sha256': sha(path)})
+        if selected:
+            imports[task] = selected
+    return imports
+
+
+def import_task_videos(output, task, plan):
+    videos = plan.get('imported_success_videos', {}).get(task, [])
+    if not videos:
+        return
+    destination = output / task
+    destination.mkdir(parents=True, exist_ok=False)
+    for video in videos:
+        source = Path(video['source_run']) / task / video['path']
+        if sha(source) != video['source_video_sha256']:
+            raise ValueError('Source success video changed after planning: ' + str(source))
+        shutil.copy2(source, destination / video['path'])
+    write(destination / 'success_video.json', {
+        **videos[0], 'videos': videos, 'count': len(videos),
+        'max_videos': plan['success_video_count'],
+        'quota_reached': len(videos) >= plan['success_video_count']})
 
 
 def environments(args):
@@ -168,6 +241,7 @@ def stop(child):
 
 def run_task(task, worker, args, plan, plan_path, gpu, envs, cancel):
     output = args.output
+    import_task_videos(output, task, plan)
     server_env, sim_env = [dict(env, CUDA_VISIBLE_DEVICES=gpu['uuid']) for env in envs]
     sim_env['MUJOCO_EGL_DEVICE_ID'] = str(gpu['egl_index'])
     port = worker['port']
@@ -198,10 +272,13 @@ def run_task(task, worker, args, plan, plan_path, gpu, envs, cancel):
                 if metadata.get('run_id') != plan['run_id'] or metadata.get('inference_task') != task:
                     raise ValueError('Port belongs to another policy/task')
                 break
-            video_args = (['--success-video', '--video-buffer-mib', str(args.video_buffer_mib)]
+            video_args = (['--success-video', '--video-buffer-mib', str(args.video_buffer_mib),
+                           '--success-video-count', str(args.success_video_count)]
                           if args.success_video else [])
             if args.stop_after_first_success:
                 video_args.append('--stop-after-first-success')
+            if args.stop_after_video_quota:
+                video_args.append('--stop-after-video-quota')
             client = subprocess.Popen([args.sim_python, '-u', str(HERE / 'evaluate.py'),
                 '--config', plan['task_configs'][task], '--output', str(output / task),
                 '--episodes', str(args.episodes), '--seed', str(args.seed), '--port', str(port),
@@ -219,7 +296,9 @@ def run_task(task, worker, args, plan, plan_path, gpu, envs, cancel):
                 raise RuntimeError('Simulator failed; inspect ' + task + '.sim.log')
             return validate_result(output / task, task, args.episodes, args.seed, plan['run_id'],
                                    success_video=args.success_video,
-                                   stop_after_first_success=args.stop_after_first_success)
+                                   stop_after_first_success=args.stop_after_first_success,
+                                   success_video_count=args.success_video_count,
+                                   stop_after_video_quota=args.stop_after_video_quota)
     finally:
         code = client.poll() if client else None
         stop(client)
@@ -269,14 +348,19 @@ def run(args, plan):
         results.sort(key=lambda row: plan['tasks'].index(row['task']))
         success = sum(row['successful_episodes'] for row in results)
         total = sum(row['evaluated_episodes'] for row in results)
-        summary = {'complete': True, 'policy': args.policy, 'checkpoint': plan['checkpoint'],
+        collection_complete = all(row.get('video_quota_reached', False) for row in results)
+        summary = {'complete': collection_complete if args.stop_after_video_quota else True,
+                   'policy': args.policy, 'checkpoint': plan['checkpoint'],
                    'tasks': results, 'successful_episodes': success, 'evaluated_episodes': total,
-                   'success_rate': None if args.stop_after_first_success else success / total,
+                   'success_rate': None if (args.stop_after_first_success or args.stop_after_video_quota) else success / total,
+                   'success_videos_collected': sum(row.get('success_videos_collected', 0) for row in results),
+                   'video_quota_reached': collection_complete if args.stop_after_video_quota else None,
                    'evaluation_scope': plan['evaluation_scope'],
                    'video_capture_timing_equivalent_to_no_video': not args.success_video,
                    'evaluation_protocol': EVALUATION_PROTOCOL}
         write(args.output / 'summary.json', summary)
-        write(args.output / 'status.json', {'status': 'complete', 'finished_at_unix': time.time()})
+        write(args.output / 'status.json', {'status': 'complete' if summary['complete'] else 'incomplete',
+                                          'finished_at_unix': time.time()})
         print(json.dumps(summary, indent=2))
     except BaseException as error:
         write(args.output / 'status.json', {'status': 'interrupted' if isinstance(error, KeyboardInterrupt) else 'failed',
@@ -302,7 +386,13 @@ def main():
     parser.add_argument('--episodes', type=int, default=50)
     parser.add_argument('--seed', type=int, default=0)
     parser.add_argument('--success-video', action='store_true',
-                        help='Keep one cached-frame video of the first success per task; default still completes every trial')
+                        help='Keep cached-frame success videos; default still completes every trial')
+    parser.add_argument('--success-video-count', type=int, default=1,
+                        help='Number of successful episode videos to keep per task')
+    parser.add_argument('--stop-after-video-quota', action='store_true',
+                        help='Move to the next task immediately after collecting the video quota')
+    parser.add_argument('--import-success-videos', type=Path,
+                        help='Previous run with the same checkpoint/protocol; verified clips count toward the quota')
     parser.add_argument('--stop-after-first-success', action='store_true',
                         help='Stop each task on its first success (demonstration collection, not a fixed-trial score)')
     parser.add_argument('--video-buffer-mib', type=int, default=512,

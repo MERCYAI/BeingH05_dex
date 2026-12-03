@@ -1,24 +1,79 @@
-"""Bounded cached-frame capture; encode only the first successful episode.
+"""Bounded cached-frame capture; keep a requested number of successful episodes.
 
 Capture never renders or calls the policy. Encoding occurs after episode work
 has drained. Frame copies still have CPU/memory cost: async timing is not exact.
 """
 from pathlib import Path
 
-from protocol import write
+from protocol import read, write
 
 
 class SuccessVideoRecorder:
-    def __init__(self, output, cameras, max_bytes=512 * 1024**2):
+    def __init__(self, output, cameras, max_bytes=512 * 1024**2, max_videos=1):
         self.output = Path(output).resolve()
         self.cameras = tuple(dict.fromkeys(cameras))
         if not self.cameras or max_bytes < 1:
             raise ValueError('Video cameras and a positive memory limit are required')
+        if type(max_videos) is not int or max_videos < 1:
+            raise ValueError('The successful-video quota must be a positive integer')
         self.max_bytes = max_bytes
+        self.max_videos = max_videos
+        self.videos = []
         self.saved = None
         self.frames = []
         self.stride = 1
         self.bytes = 0
+        self._load_existing()
+
+    @property
+    def count(self):
+        return len(self.videos)
+
+    @property
+    def quota_reached(self):
+        return self.count >= self.max_videos
+
+    def _load_existing(self):
+        """Accept explicitly staged video metadata, including the old single file."""
+        manifest = self.output / 'success_video.json'
+        if not manifest.exists():
+            return
+        if manifest.is_symlink():
+            raise ValueError('Imported video metadata must be a regular local file')
+        data = read(manifest)
+        if not isinstance(data, dict):
+            raise ValueError('Imported video metadata must be an object')
+        rows = data.get('videos', [data] if data.get('recorded') is True else [])
+        if (not isinstance(rows, list) or len(rows) > self.max_videos
+                or data.get('recorded') is not bool(rows)
+                or data.get('count', len(rows)) != len(rows)):
+            raise ValueError('Imported successful-video count is inconsistent with the quota')
+        seen = set()
+        for original in rows:
+            if not isinstance(original, dict):
+                raise ValueError('Imported video entries must be objects')
+            item = dict(original)
+            name = item.get('path')
+            if (item.get('recorded') is not True or type(item.get('episode')) is not int
+                    or item['episode'] < 0 or not isinstance(name, str)
+                    or '/' in name or '\\' in name or name in seen
+                    or not name.endswith('.mp4') or Path(name).name != name):
+                raise ValueError('Imported video identity is invalid')
+            path = self.output / name
+            if path.is_symlink() or not path.is_file() or path.stat().st_size == 0:
+                raise ValueError('Imported success video is missing or empty: ' + name)
+            seen.add(name)
+            item['imported'] = True
+            self.videos.append(item)
+        self.saved = self.videos[-1] if self.videos else None
+
+    def _write_manifest(self):
+        data = (dict(self.videos[0]) if self.videos else {
+            'recorded': False, 'reason': 'no_successful_episode',
+            'wall_clock_timing_identical_to_no_video': False})
+        data.update(count=self.count, max_videos=self.max_videos,
+                    quota_reached=self.quota_reached, videos=self.videos)
+        write(self.output / 'success_video.json', data)
 
     def begin_episode(self, episode):
         self.episode = episode
@@ -27,7 +82,7 @@ class SuccessVideoRecorder:
         self.stride = 1
 
     def capture(self, images, step):
-        if self.saved is not None or step % self.stride:
+        if self.quota_reached or step % self.stride:
             return
         size = sum(images[name].nbytes for name in self.cameras)
         if size > self.max_bytes:
@@ -47,7 +102,7 @@ class SuccessVideoRecorder:
         self.bytes += size
 
     def finish_episode(self, success, images, control_steps):
-        if self.saved is not None or not success:
+        if self.quota_reached or not success:
             self.frames = []
             self.bytes = 0
             return None
@@ -57,9 +112,11 @@ class SuccessVideoRecorder:
         if self.frames[-1][0] != control_steps:
             last = tuple(images[name].copy() for name in self.cameras)
             self.frames.append((control_steps, last, sum(frame.nbytes for frame in last)))
-        target = self.output / 'success_video.mp4'
-        temporary = self.output / 'success_video.tmp.mp4'
-        if target.exists() or temporary.exists():
+        name = ('success_video.mp4' if self.max_videos == 1 else
+                f'success_video_{self.count + 1:02d}.mp4')
+        target = self.output / name
+        temporary = target.with_suffix('.tmp.mp4')
+        if target.exists() or target.is_symlink() or temporary.exists() or temporary.is_symlink():
             raise FileExistsError('Refusing to overwrite an existing video in this run')
         try:
             self._encode(temporary)
@@ -77,7 +134,8 @@ class SuccessVideoRecorder:
             'encoding': 'after_episode_inference_drain',
             'wall_clock_timing_identical_to_no_video': False,
         }
-        write(self.output / 'success_video.json', self.saved)
+        self.videos.append(self.saved)
+        self._write_manifest()
         self.frames = []
         self.bytes = 0
         return self.saved
@@ -95,7 +153,4 @@ class SuccessVideoRecorder:
                 writer.append_data(np.concatenate(padded, axis=1))
 
     def finish_task(self):
-        if self.saved is None:
-            write(self.output / 'success_video.json', {
-                'recorded': False, 'reason': 'no_successful_episode',
-                'wall_clock_timing_identical_to_no_video': False})
+        self._write_manifest()

@@ -108,6 +108,8 @@ python evaluation/run.py \
 
 仅采集演示时，可同时增加 `--stop-after-first-success`：每任务最多尝试 `--episodes` 次，首次成功后停止。此时 summary 标为 `first_success_collection`，`success_rate` 为 `null`，不把“试到成功”为止的数据当作固定 50 次成功率。正式 50 次评测不要加这个选项。
 
+若每任务只需 **3 个成功视频**，使用 `--success-video --success-video-count 3 --stop-after-video-quota`。保存第 3 个后立即进入下一任务；`--episodes` 仅为最大尝试数。可加 `--import-success-videos /path/to/previous_run`，核验相同 checkpoint、控制协议及成功回合后，将已有视频计入这 3 个。来源文件保留，新视频使用编号名称，清单记录来源和 SHA-256。此模式标为 `success_video_collection`，不输出成功率；达到尝试上限但未收齐时标记 `incomplete`。
+
 ## 输出、停止和验证边界
 
 输出包含 `plan.json`、实际 GPU/EGL 映射、模型 SHA-256、每任务日志、`episodes.json`、`run_metadata.json`、`summary.json` 和子进程退出记录。总成功率从完成回合数求和计算；未完成任务不会生成一份看似完整的总分。不读取历史最佳分，不按回合拼接最高结果。
