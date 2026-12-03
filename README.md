@@ -4,7 +4,9 @@
 
 ## 模型结构
 
-![Being-H0.5 的臂手分支、多尺度适配器与训练时指尖几何监督](docs/architecture.svg)
+![Being-H0.5 的臂手分支、多尺度适配器与训练时指尖几何监督](docs/architecture.png)
+
+[SVG 源图](docs/architecture.svg)
 
 新版本冻结视觉语言主干，训练原动作分支、多尺度适配器和手部 expert。原生手部 action 槽位置零，手部 state 观测保留；独立 expert 接管手部输出。单臂 6 个任务、双臂 5 个任务分别训练，均从官方权重与随机初始化的手部 expert 开始。当前实现没有独立的可学习门控层。
 

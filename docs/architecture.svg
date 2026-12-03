@@ -7,7 +7,7 @@
 <marker id="teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#248775"/></marker>
 <marker id="gold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#bd8639"/></marker>
 <style>
-text{font-family:Inter,"Segoe UI",Arial,sans-serif}.title{font-size:24px;font-weight:650;fill:#172b4d}.label{font-size:18px;font-weight:600;fill:#20344e}.body{font-size:15px;fill:#596b80}.small{font-size:13px;fill:#6f7e90}.overline{font-size:13px;font-weight:650;letter-spacing:1.7px}.edge{fill:none;stroke:#718096;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;marker-end:url(#arrow)}.arm-edge{fill:none;stroke:#5076c7;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;marker-end:url(#blue)}.hand-edge{fill:none;stroke:#248775;stroke-width:2;stroke-linecap:round;marker-end:url(#teal)}.loss-edge{fill:none;stroke:#bd8639;stroke-width:2;stroke-dasharray:5 5;stroke-linecap:round;marker-end:url(#gold)}
+text{font-family:"Comic Sans MS",cursive}.title{font-size:24px;font-weight:700;fill:#172b4d}.label{font-size:18px;font-weight:700;fill:#20344e}.body{font-size:15px;fill:#596b80}.small{font-size:13px;fill:#6f7e90}.overline{font-size:13px;font-weight:700;letter-spacing:1.7px}.edge{fill:none;stroke:#718096;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;marker-end:url(#arrow)}.arm-edge{fill:none;stroke:#5076c7;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;marker-end:url(#blue)}.hand-edge{fill:none;stroke:#248775;stroke-width:2;stroke-linecap:round;marker-end:url(#teal)}.loss-edge{fill:none;stroke:#bd8639;stroke-width:2;stroke-dasharray:5 5;stroke-linecap:round;marker-end:url(#gold)}
 </style>
 </defs>
 <rect x="1" y="1" width="1198" height="702" rx="20" fill="#fff" stroke="#e1e7ef"/>
@@ -40,7 +40,7 @@ text{font-family:Inter,"Segoe UI",Arial,sans-serif}.title{font-size:24px;font-we
 <text class="label" x="846" y="240" text-anchor="middle">decoder</text>
 <path class="arm-edge" d="M924 227H960"/>
 <rect x="960" y="182" width="186" height="90" rx="12" fill="#5076c7"/>
-<text x="1053" y="220" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">Arm actions</text>
+<text x="1053" y="220" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">Arm actions</text>
 <text x="1053" y="245" text-anchor="middle" font-size="14" fill="#e7eeff">Position + rotation</text>
 <path d="M627 272V338H826M846 272V338H826" fill="none" stroke="#5076c7" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="826" cy="338" r="4" fill="#5076c7"/>
@@ -67,11 +67,11 @@ text{font-family:Inter,"Segoe UI",Arial,sans-serif}.title{font-size:24px;font-we
 <path class="edge" d="M232 509H306"/>
 <path class="hand-edge" d="M924 499H960"/>
 <rect x="960" y="454" width="186" height="90" rx="12" fill="#248775"/>
-<text x="1053" y="492" text-anchor="middle" font-size="20" font-weight="600" fill="#fff">Hand actions</text>
+<text x="1053" y="492" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">Hand actions</text>
 <text x="1053" y="517" text-anchor="middle" font-size="14" fill="#e3f5ed">16 joints per hand</text>
 <path class="loss-edge" d="M1053 544V614"/>
 <rect x="960" y="614" width="186" height="58" rx="11" fill="#fff6e7" stroke="#dbc18d"/>
-<text x="1053" y="639" text-anchor="middle" font-size="17" font-weight="600" fill="#8b642a">Fingertip FK loss</text>
+<text x="1053" y="639" text-anchor="middle" font-size="17" font-weight="700" fill="#8b642a">Fingertip FK loss</text>
 <text x="1053" y="659" text-anchor="middle" font-size="13" fill="#9c7946">Training only</text>
 <text class="body" x="900" y="648" text-anchor="end">Demonstration targets</text>
 <path class="loss-edge" d="M914 643H960"/>
