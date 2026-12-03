@@ -103,6 +103,10 @@ def make_plan(args):
         'video_buffer_mib': args.video_buffer_mib,
         'evaluation_scope': 'first_success_collection' if args.stop_after_first_success else 'fixed_episode_evaluation',
         'video_capture_timing_equivalent_to_no_video': not args.success_video,
+        'render_environment': {
+            **{name: os.environ.get(name) for name in
+               ('__EGL_VENDOR_LIBRARY_FILENAMES', '__EGL_VENDOR_LIBRARY_DIRS', 'LD_LIBRARY_PATH')},
+            'MUJOCO_GL': 'egl', 'PYOPENGL_PLATFORM': 'egl'},
         'randomize_dynamics': False, 'evaluation_protocol': EVALUATION_PROTOCOL,
         'evaluation_code_sha256': {name: sha(HERE / name) for name in
                                   ('evaluate.py', 'serve_policy.py', 'protocol.py', 'run.py', 'egl_devices.py', 'success_video.py')},

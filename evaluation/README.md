@@ -72,6 +72,15 @@ python evaluation/run.py \
 
 `--gpus` 指物理 GPU 编号；任务按顺序轮流分配到各卡队列，每卡按任务依次执行。一个任务的 50 次回合由同一策略服务完成，保持历史任务内连续随机数规则。EGL 按 GPU UUID 解析实际设备，避免 CUDA 与渲染设备编号不一致。
 
+仿真需要可工作的 **NVIDIA EGL/OpenGL 驱动**，仅安装 CUDA 或系统 Mesa 不够。若系统通过私有驱动目录提供 NVIDIA GL，请在运行前设置其实际 `__EGL_VENDOR_LIBRARY_FILENAMES` 和 `LD_LIBRARY_PATH`；例如：
+
+```bash
+export __EGL_VENDOR_LIBRARY_FILENAMES=/path/to/nvidia/share/glvnd/egl_vendor.d/10_nvidia.json
+export LD_LIBRARY_PATH=/path/to/nvidia/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+```
+
+默认保留这些运行环境变量，并在 `plan.json` 中记录。设备身份优先使用 EGL 的 CUDA UUID；未提供 `EGL_NV_device_cuda` 时，可通过 EGL 返回的 DRM 节点、`/sys/class/drm/<node>/device` 的真实 PCI 地址和 `nvidia-smi` 的 PCI/UUID 对照精确匹配，绝不假设 EGL/DRM 编号等于 GPU 编号。软件 EGL 设备被拒绝；DRM 身份匹配也不能代替正确驱动和实际渲染能力检查。
+
 可增加 `--tasks bimanual_hanoi` 仅运行某任务，或 `--dexjoco-root /path/to/dexjoco` 指定已安装的仿真源码。默认 50 次和 seed 0 可通过 `--episodes` / `--seed` 修改，但这种结果必须另行标注设置。
 
 默认策略和仿真解释器分别为仓库根目录的 `.venv-policy/bin/python`、`.venv-sim/bin/python`；按根目录安装脚本创建环境时可省略上面两个解释器参数。
