@@ -1,31 +1,31 @@
-# 多尺度适配器与独立手部 expert
+# Multiscale adapter and hand expert
 
-本目录只提供两种独立首训：`configs/single_arm.json` 含 6 个单臂任务，`configs/dual_arm.json` 含 5 个双臂任务。各自从官方 Being-H05-2B 初始化，手部 expert 随机初始化；均使用 `rand_obj`，训练 50,000 步、每 5,000 步保存，不混合单双臂数据。
+This directory provides two separate training configurations: `configs/single_arm.json` for 6 single-arm tasks and `configs/dual_arm.json` for 5 dual-arm tasks. Both start from the official Being-H05-2B weights with a randomly initialized hand expert, use `rand_obj` data, and train for 50,000 steps with checkpoints every 5,000 steps. Single-arm and dual-arm data are kept separate.
 
-原生手部 action 输入置零，手部 state 保留，手部输出由独立 4 层 Transformer Flow expert 替代。臂手条件通过 cross-attention 交互，多尺度适配器插入动作专家与原 action decoder 之间，加入指尖 FK 损失。视觉语言主干冻结，原动作分支及动作/状态编码器可训练；原分支学习率 `1e-5`，新增模块 `1e-4`。使用 cosine 衰减、2,000 步 warmup、最低学习率 `1e-7`；每卡 token 打包目标 4,096，4 个 workers，梯度累积 1，BF16 与 FlashAttention-2，单双臂均关闭梯度重计算。不包含独立可学习门控层或续训入口。
+Native hand action inputs are zeroed while hand state observations are retained. A separate four-layer Transformer flow expert replaces the hand outputs, with cross-attention for arm–hand conditioning. A multiscale adapter sits between the original action expert and action decoder, and a fingertip forward-kinematics (FK) loss provides geometric supervision. The vision-language backbone is frozen; the original action branch and action/state encoders remain trainable. The original branch uses a learning rate of `1e-5`, and new modules use `1e-4`. Both configurations use cosine decay, 2,000 warmup steps, a minimum learning rate of `1e-7`, a packed-token target of 4,096 per GPU, 4 workers, gradient accumulation of 1, BF16, FlashAttention-2, and no gradient checkpointing. There is no separate learnable gate or continuation entry point.
 
-从仓库根目录执行；`single_arm` 可替换为 `dual_arm`：
+Run from the repository root; replace `single_arm` with `dual_arm` for dual-arm training:
 
 ```bash
 export PYTHON_BIN="$PWD/.venv-policy/bin/python"
 "$PYTHON_BIN" experiments/hand_expert/train.py \
   --config experiments/hand_expert/configs/single_arm.json --verify-only
-# 加 --check-paths 校验完整官方权重 SHA-256 和数据 metadata；不加载模型。
+# Add --check-paths to verify all official weight hashes and data metadata without loading the model.
 "$PYTHON_BIN" experiments/hand_expert/train.py \
   --config experiments/hand_expert/configs/single_arm.json --verify-only --check-paths
-# 只写一个新的静态配置目录。
+# Write a new preparation directory only.
 bash experiments/hand_expert/launch.sh single_arm --prepare
-# 显式启动四卡新训练，两个任务分区分别启动。
+# Start a fresh four-GPU run; launch each task group separately.
 CUDA_VISIBLE_DEVICES=0,1,2,3 bash experiments/hand_expert/launch.sh single_arm --train
 ```
 
-输出为 `runs/single_arm/<run-id>` 或 `runs/dual_arm/<run-id>`，已有目录不会覆盖。`BEINGH_CHECKPOINT`、`DEXJOCO_DATA_ROOT`、`BEINGH_SOURCE`、`PYTHON_BIN` 的含义与根 README 一致；默认使用此目录附带的 Being-H05 源码，而非基线源码。
+Outputs go to `runs/single_arm/<run-id>` or `runs/dual_arm/<run-id>` within this experiment directory; existing directories are never overwritten. Configure `BEINGH_CHECKPOINT`, `DEXJOCO_DATA_ROOT`, `BEINGH_SOURCE`, and `PYTHON_BIN` as described in the [setup guide](../../docs/setup.md). The default Being-H05 source is bundled with this experiment, rather than the baseline source.
 
-无需权重、数据或 GPU 的模型与入口测试：
+Model and entry-point tests without weights, data, or a GPU:
 
 ```bash
 export PYTHON_BIN="$PWD/.venv-policy/bin/python"
 (cd experiments/hand_expert && CUDA_VISIBLE_DEVICES= "$PYTHON_BIN" -m unittest discover -s tests -p 'test_*.py' -v)
 ```
 
-这些 CPU 测试检查手部替换、梯度路径、FK 与参考 Jacobian、多尺度初始恒等映射、checkpoint 严格加载和任务隔离，不构成完整四卡训练或闭环成功率的复现。
+These CPU tests check hand-output replacement, gradient paths, FK and reference Jacobians, the adapter's initial identity mapping, strict checkpoint loading, and task isolation. They do not reproduce full four-GPU training or closed-loop success rates.

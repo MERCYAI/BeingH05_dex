@@ -1,38 +1,36 @@
-# 环境与数据准备
+# Setup
 
-推荐 Linux、NVIDIA GPU、支持 CUDA 12.8 的驱动及 CUDA 编译工具链。历史训练采用 4 张 GPU；原配置按 A100 80GB 级别资源准备，token 动态打包的显存占用取决于实际样本。提供的配置未在任意显存规格上重新验证。
+Use Linux, an NVIDIA GPU, a CUDA 12.8-compatible driver, and the CUDA compiler toolchain. The original configurations use four A100 80GB-class GPUs. Memory use varies with dynamic token packing; other GPU memory sizes have not been validated.
 
-策略环境采用 Python 3.10、PyTorch 2.7.1、BF16 和 FlashAttention-2 2.8.3；仿真环境采用 Python 3.11、MuJoCo 3.4.0 和 NumPy 1.26.4。两者分开安装以避免 NumPy 版本冲突。
+The policy environment uses Python 3.10, PyTorch 2.7.1, BF16, and FlashAttention-2 2.8.3. The simulation environment uses Python 3.11, MuJoCo 3.4.0, and NumPy 1.26.4. Separate environments avoid NumPy version conflicts.
 
 ```bash
 git clone https://github.com/MERCYAI/BeingH05_dex.git
 cd BeingH05_dex
-# 需要本机已有 python3.10、python3.11、git 和 CUDA 编译工具链。
+# Requires python3.10, python3.11, git, and the CUDA compiler toolchain.
 bash scripts/install_envs.sh
 ```
 
-安装脚本只在仓库下创建 `.venv-policy`、`.venv-sim`、`third_party`，不会启动训练。也可按 `requirements-policy.txt` / `requirements-sim.txt` 手动安装。PyTorch3D 使用固定官方源码的无扩展安装，提供本项目需要的纯 PyTorch 旋转变换；不依赖非官方预编译 wheel。
+The installer creates `.venv-policy`, `.venv-sim`, and `third_party` inside the repository. It does not start training. You can also install from `requirements-policy.txt` and `requirements-sim.txt` manually. PyTorch3D is installed from a pinned official source without compiled extensions, providing the pure-PyTorch rotation transforms used here.
 
-固定的官方模型与数据：
+Download the pinned official weights and dataset:
 
 ```bash
-# 权重约 11.2 GB；脚本按记录的大小和 SHA-256 校验。
+# About 11.2 GB; file sizes and SHA-256 hashes are checked.
 .venv-policy/bin/python scripts/download_assets.py weights
-# 只下载原版 DexJoCo 的 rand_obj；不下载 rand_full。
+# Downloads only rand_obj from the original DexJoCo, not rand_full.
 .venv-policy/bin/python scripts/download_assets.py dataset
 .venv-policy/bin/python scripts/prepare_data.py
 ```
 
-下载脚本支持 `--dry-run` 和 `--destination`。数据转换将官方 LeRobot v3 表重组为训练 reader 的 v2.1 布局，保留视频偏移和任务统计；默认视频使用符号链接，因此应保留原始数据目录。
+The download script supports `--dry-run` and `--destination`. Data preparation converts the official LeRobot v3 tables into the training reader's v2.1 layout, preserving video offsets and task statistics. Videos are symlinked by default, so keep the original dataset directory.
 
-默认路径及覆盖变量：
-
-| 内容 | 默认位置 | 覆盖方式 |
+| Resource | Default path | Override |
 |---|---|---|
-| 官方预训练模型 | `checkpoints/Being-H05-2B` | `BEINGH_CHECKPOINT` |
-| 转换后的训练数据 | `datasets/beingh_v21` | `DEXJOCO_DATA_ROOT` |
-| 当前训练源码 | 对应实验的 `vendor/Being-H05` | `BEINGH_SOURCE` |
-| 启动 Python | 当前环境 Python | `PYTHON_BIN` |
-| 训练 GPU | `0,1,2,3` | `CUDA_VISIBLE_DEVICES`，需 4 张卡 |
+| Official pretrained model | `checkpoints/Being-H05-2B` | `BEINGH_CHECKPOINT` |
+| Converted training data | `datasets/beingh_v21` | `DEXJOCO_DATA_ROOT` |
+| Training source | The experiment's `vendor/Being-H05` | `BEINGH_SOURCE` |
+| Python interpreter | Current environment | `PYTHON_BIN` |
+| Training GPUs | `0,1,2,3` | `CUDA_VISIBLE_DEVICES`; four GPUs required |
 
-安装后可继续阅读[基线训练](../baseline/README.md)、[单臂 / 双臂训练](../experiments/hand_expert/README.md)或[闭环评测](../evaluation/README.md)。
+Next: [baseline training](../baseline/README.md), [single-arm and dual-arm training](../experiments/hand_expert/README.md), or [closed-loop evaluation](../evaluation/README.md).
