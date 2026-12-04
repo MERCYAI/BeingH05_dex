@@ -3,6 +3,11 @@
 set -euo pipefail
 experiment_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 python_bin="${PYTHON_BIN:-python}"
+# Resolve relative paths before cd without dereferencing a virtualenv symlink.
+case "$python_bin" in
+  /*|[[:alpha:]]:/*) ;;
+  */*) python_bin="$PWD/$python_bin" ;;
+esac
 export PYTHONPATH="${BEINGH_SOURCE:-$experiment_root/vendor/Being-H05}:$experiment_root/vendor:$experiment_root${PYTHONPATH:+:$PYTHONPATH}"
 export PYTHONUNBUFFERED=1
 export PYTHONDONTWRITEBYTECODE=1
